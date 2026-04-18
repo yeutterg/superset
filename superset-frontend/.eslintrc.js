@@ -77,6 +77,21 @@ const restrictedImportsRules = {
     name: 'query-string',
     message: 'Please use the URLSearchParams API instead of query-string.',
   },
+  'no-request': {
+    name: 'request',
+    message:
+      'The `request` package is deprecated and unmaintained. Use the built-in `fetch` (Node 18+) or `undici` instead.',
+  },
+  'no-request-promise': {
+    name: 'request-promise',
+    message:
+      'The `request-promise` package is deprecated and unmaintained. Use the built-in `fetch` (Node 18+) or `undici` instead.',
+  },
+  'no-request-promise-native': {
+    name: 'request-promise-native',
+    message:
+      'The `request-promise-native` package is deprecated and unmaintained. Use the built-in `fetch` (Node 18+) or `undici` instead.',
+  },
 };
 
 module.exports = {
