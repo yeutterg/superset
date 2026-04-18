@@ -17,6 +17,8 @@
 # under the License.
 #
 # Security: CVE-2026-21441 - decompression bomb bypass on redirects
+# Security: GHSA-34jh-p97f-mpxf / CVE-2024-37891 - Proxy-Authorization header
+# leak on cross-origin redirects (fixed in urllib3 2.2.2)
 urllib3>=2.6.3,<3.0.0
 # Security: CVE-2026-27199 - Windows device name handling in safe_join
 werkzeug>=3.1.6,<4.0.0
