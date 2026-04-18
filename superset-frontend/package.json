@@ -407,7 +407,8 @@
     "@luma.gl/engine": "~9.2.5",
     "@luma.gl/gltf": "~9.2.5",
     "@luma.gl/shadertools": "~9.2.5",
-    "@luma.gl/webgl": "~9.2.5"
+    "@luma.gl/webgl": "~9.2.5",
+    "send": "^0.19.0"
   },
   "readme": "ERROR: No README data found!",
   "scarfSettings": {
