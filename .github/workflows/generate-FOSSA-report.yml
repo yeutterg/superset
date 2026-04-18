@@ -41,14 +41,17 @@ jobs:
       - name: Generate fossa report
         env:
           FOSSA_API_KEY: ${{ secrets.FOSSA_API_KEY }}
+          EVENT_NAME: ${{ github.event_name }}
+          REPOSITORY: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
         run: |
           set -eo pipefail
-          if [[ "${{github.event_name}}" != "pull_request" ]]; then
+          if [[ "${EVENT_NAME}" != "pull_request" ]]; then
             ./scripts/fossa.sh
             exit 0
           fi
 
-          URL="https://api.github.com/repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/files"
+          URL="https://api.github.com/repos/${REPOSITORY}/pulls/${PR_NUMBER}/files"
           FILES=$(curl -s -X GET -G $URL | jq -r '.[] | .filename')
 
           cat<<EOF
