@@ -45,11 +45,15 @@ jobs:
     steps:
       - name: Check for the "testenv-up" label
         id: eval-label
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          EVENT_LABEL_NAME: ${{ github.event.label.name }}
+          INPUT_LABEL_NAME: ${{ github.event.inputs.label_name }}
         run: |
-          if [[ "${{ github.event_name }}" == "workflow_dispatch" ]]; then
+          if [[ "$EVENT_NAME" == "workflow_dispatch" ]]; then
             LABEL_NAME="${INPUT_LABEL_NAME}"
           else
-            LABEL_NAME="${{ github.event.label.name }}"
+            LABEL_NAME="${EVENT_LABEL_NAME}"
           fi
 
           echo "Evaluating label: $LABEL_NAME"
@@ -59,13 +63,12 @@ jobs:
           else
             echo "result=noop" >> $GITHUB_OUTPUT
           fi
-
-        env:
-          INPUT_LABEL_NAME: ${{ github.event.inputs.label_name }}
       - name: Get event SHA
         id: get-sha
         if: steps.eval-label.outputs.result == 'up'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          INPUT_ISSUE_NUMBER: ${{ github.event.inputs.issue_number }}
         with:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           script: |
@@ -73,7 +76,7 @@ jobs:
 
             // If event is workflow_dispatch, use the issue_number from inputs
             if (context.eventName === "workflow_dispatch") {
-              const prNumber = "${{ github.event.inputs.issue_number }}";
+              const prNumber = process.env.INPUT_ISSUE_NUMBER;
               if (!prNumber) {
                 console.log("No PR number found.");
                 return;
@@ -251,12 +254,16 @@ jobs:
       - name: Fail on missing container image
         if: steps.check-image.outcome == 'failure'
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          COMMENTER_LOGIN: ${{ github.event.comment.user.login }}
+          ISSUE_NUMBER: ${{ github.event.inputs.issue_number || github.event.pull_request.number }}
         with:
           github-token: ${{ github.token }}
           script: |
-            const errMsg = '@${{ github.event.comment.user.login }} Container image not yet published for this PR. Please try again when build is complete.';
+            const commenter = process.env.COMMENTER_LOGIN;
+            const errMsg = `@${commenter} Container image not yet published for this PR. Please try again when build is complete.`;
             github.rest.issues.createComment({
-              issue_number: ${{ github.event.inputs.issue_number || github.event.pull_request.number }},
+              issue_number: Number(process.env.ISSUE_NUMBER),
               owner: context.repo.owner,
               repo: context.repo.repo,
               body: errMsg
@@ -272,8 +279,11 @@ jobs:
           image: ${{ steps.login-ecr.outputs.registry }}/superset-ci:pr-${{ github.event.inputs.issue_number || github.event.pull_request.number }}-ci
 
       - name: Update env vars in the Amazon ECS task definition
+        env:
+          FEATURE_FLAGS: ${{ toJson(needs.ephemeral-env-label.outputs.feature-flags) }}
+          TASK_DEFINITION: ${{ steps.task-def.outputs.task-definition }}
         run: |
-          cat <<< "$(jq '.containerDefinitions[0].environment += ${{ needs.ephemeral-env-label.outputs.feature-flags }}' < ${{ steps.task-def.outputs.task-definition }})" > ${{ steps.task-def.outputs.task-definition }}
+          cat <<< "$(jq --argjson flags "$FEATURE_FLAGS" '.containerDefinitions[0].environment += $flags' < "$TASK_DEFINITION")" > "$TASK_DEFINITION"
 
       - name: Describe ECS service
         id: describe-services
@@ -316,35 +326,47 @@ jobs:
           INPUT_ISSUE_NUMBER: ${{ github.event.inputs.issue_number || github.event.pull_request.number }}
       - name: Get network interface
         id: get-eni
+        env:
+          TASK_ARN: ${{ steps.list-tasks.outputs.task }}
         run: |
-          echo "eni=$(aws ecs describe-tasks --cluster superset-ci --tasks ${{ steps.list-tasks.outputs.task }} | jq '.tasks[0].attachments[0].details | map(select(.name=="networkInterfaceId"))[0].value')" >> $GITHUB_OUTPUT
+          echo "eni=$(aws ecs describe-tasks --cluster superset-ci --tasks "$TASK_ARN" | jq '.tasks[0].attachments[0].details | map(select(.name=="networkInterfaceId"))[0].value')" >> $GITHUB_OUTPUT
       - name: Get public IP
         id: get-ip
+        env:
+          ENI_ID: ${{ steps.get-eni.outputs.eni }}
         run: |
-          echo "ip=$(aws ec2 describe-network-interfaces --network-interface-ids ${{ steps.get-eni.outputs.eni }} | jq -r '.NetworkInterfaces | first | .Association.PublicIp')" >> $GITHUB_OUTPUT
+          echo "ip=$(aws ec2 describe-network-interfaces --network-interface-ids "$ENI_ID" | jq -r '.NetworkInterfaces | first | .Association.PublicIp')" >> $GITHUB_OUTPUT
       - name: Comment (success)
         if: ${{ success() }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          GITHUB_ACTOR: ${{ github.actor }}
+          ENV_IP: ${{ steps.get-ip.outputs.ip }}
         with:
           github-token: ${{github.token}}
           script: |
+            const actor = process.env.GITHUB_ACTOR;
+            const ip = process.env.ENV_IP;
             const issue_number = context.payload.inputs?.issue_number || context.issue.number;
             github.rest.issues.createComment({
               issue_number: issue_number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: `@${{ github.actor }} Ephemeral environment spinning up at http://${{ steps.get-ip.outputs.ip }}:8080. Credentials are 'admin'/'admin'. Please allow several minutes for bootstrapping and startup.`
+              body: `@${actor} Ephemeral environment spinning up at http://${ip}:8080. Credentials are 'admin'/'admin'. Please allow several minutes for bootstrapping and startup.`
             });
       - name: Comment (failure)
         if: ${{ failure() }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          USER_LOGIN: ${{ github.event.inputs.user_login || github.event.comment.user.login }}
         with:
           github-token: ${{github.token}}
           script: |
+            const userLogin = process.env.USER_LOGIN;
             const issue_number = context.payload.inputs?.issue_number || context.issue.number;
             github.rest.issues.createComment({
               issue_number: issue_number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: '@${{ github.event.inputs.user_login || github.event.comment.user.login }} Ephemeral environment creation failed. Please check the Actions logs for details.'
+              body: `@${userLogin} Ephemeral environment creation failed. Please check the Actions logs for details.`
             })
