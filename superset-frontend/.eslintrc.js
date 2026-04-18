@@ -231,7 +231,14 @@ module.exports = {
       'error',
       {
         paths: Object.values(restrictedImportsRules).filter(Boolean),
-        patterns: ['antd/*'],
+        patterns: [
+          'antd/*',
+          {
+            group: ['lodash.*'],
+            message:
+              'Do not use lodash.* subpath packages (e.g. lodash.pick, lodash.get, lodash.merge). They are independently versioned and have historically shipped with prototype-pollution issues. Import from the consolidated `lodash` package instead (e.g. `import { pick, get, merge } from "lodash"`).',
+          },
+        ],
       },
     ],
 

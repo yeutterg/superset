@@ -47,6 +47,21 @@
     "no-import-assign": "off",
     "no-promise-executor-return": "off",
 
+    // Forbid lodash.* subpath packages (prototype pollution class).
+    // Use the consolidated `lodash` package instead of lodash.pick,
+    // lodash.get, lodash.merge, etc.
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          {
+            "group": ["lodash.*"],
+            "message": "Do not use lodash.* subpath packages (e.g. lodash.pick, lodash.get, lodash.merge). Import from the consolidated `lodash` package instead (e.g. import { pick, get, merge } from 'lodash')."
+          }
+        ]
+      }
+    ],
+
     // Best practices
     "eqeqeq": ["error", "always", { "null": "ignore" }],
     "curly": "off",
