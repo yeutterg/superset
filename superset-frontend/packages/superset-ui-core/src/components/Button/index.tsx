@@ -67,6 +67,18 @@ export const getSecondaryButtonStyle = (theme: SupersetTheme) => ({
 });
 
 /**
+ * Generates the visible focus ring shown when a button is focused via keyboard.
+ * Uses `:focus-visible` so mouse clicks don't trigger the ring, and themes the
+ * outline with `colorPrimary` so it contrasts against any button variant.
+ */
+export const getFocusVisibleStyle = (theme: SupersetTheme) => ({
+  '&:focus-visible': {
+    outline: `2px solid ${theme.colorPrimary}`,
+    outlineOffset: '2px',
+  },
+});
+
+/**
  * Generates CSS styles for secondary button hover/active states.
  * Must use CSS (not inline styles) since pseudo-selectors cannot be applied via style prop.
  * Uses !important to override Ant Design's default styles.
@@ -196,6 +208,8 @@ export function Button(props: ButtonProps) {
         ...(effectiveButtonStyle === 'secondary' &&
           !disabled &&
           getSecondaryButtonHoverStyles(theme)),
+        // Restore visible focus ring for keyboard users on all button styles
+        ...getFocusVisibleStyle(theme),
       }}
       icon={icon}
       {...restProps}
