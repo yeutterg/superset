@@ -57,5 +57,30 @@ const exampleThemes: Record<string, SerializableThemeConfig> = {
     },
     algorithm: ThemeAlgorithm.DARK,
   },
+  // VS Code "Default Light+" inspired variant.
+  // Palette source: VS Code default light theme
+  //   editor.background        -> colorBgBase        (#FFFFFF)
+  //   editor.foreground        -> colorTextBase      (#000000)
+  //   activityBar.background   -> Layout.siderBg     (#2C2C2C)
+  //   accent (focusBorder)     -> colorPrimary       (#0066B8)
+  vsCodeLight: {
+    token: {
+      colorPrimary: '#0066B8',
+      colorBgBase: '#FFFFFF',
+      colorTextBase: '#000000',
+    },
+    components: {
+      Layout: {
+        siderBg: '#2C2C2C',
+        triggerBg: '#2C2C2C',
+        triggerColor: '#FFFFFF',
+      },
+      Menu: {
+        darkItemBg: '#2C2C2C',
+        darkSubMenuItemBg: '#2C2C2C',
+      },
+    },
+    algorithm: ThemeAlgorithm.DEFAULT,
+  },
 };
 export default exampleThemes;
