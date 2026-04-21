@@ -20,8 +20,9 @@ import { useMemo } from 'react';
 import { Filter, ChartCustomization } from '@superset-ui/core';
 import { useTheme } from '@apache-superset/core/theme';
 import { useSelector } from 'react-redux';
+import { createSelector } from '@reduxjs/toolkit';
 import { RootState } from 'src/dashboard/types';
-import { useChartCustomizationFromRedux } from 'src/dashboard/components/nativeFilters/state';
+import { selectChartCustomizationFromRedux } from 'src/dashboard/components/nativeFilters/state';
 import {
   getRelatedCharts,
   getRelatedChartsForChartCustomization,
@@ -33,6 +34,65 @@ const unfocusedChartStyles = {
 };
 
 const EMPTY = {};
+const EMPTY_SET: ReadonlySet<number> = new Set<number>();
+
+const selectNativeFilters = (state: RootState) => state.nativeFilters;
+const selectSlices = (state: RootState) => state.sliceEntities.slices;
+
+// Memoized: computes the set of chart IDs related to the currently focused /
+// hovered native filter. Shared across every chart on the dashboard so the
+// scope expansion runs at most once per relevant state change, rather than
+// once per chart per render.
+const selectHighlightedFilterRelatedChartIds = createSelector(
+  [selectNativeFilters, selectSlices],
+  (nativeFilters, slices): ReadonlySet<number> | null => {
+    const highlightedFilterId =
+      nativeFilters?.focusedFilterId || nativeFilters?.hoveredFilterId;
+    if (!highlightedFilterId) {
+      return null;
+    }
+    const filter = nativeFilters?.filters?.[highlightedFilterId as string];
+    if (!filter) {
+      return EMPTY_SET;
+    }
+    return new Set(
+      getRelatedCharts(
+        highlightedFilterId as string,
+        filter as Filter,
+        slices || {},
+      ),
+    );
+  },
+);
+
+// Memoized: same idea for the hovered chart customization highlight.
+const selectHighlightedCustomizationRelatedChartIds = createSelector(
+  [selectNativeFilters, selectSlices, selectChartCustomizationFromRedux],
+  (
+    nativeFilters,
+    slices,
+    chartCustomizationItems,
+  ): ReadonlySet<number> | null => {
+    const highlightedChartCustomizationId = (
+      nativeFilters as { hoveredChartCustomizationId?: string } | undefined
+    )?.hoveredChartCustomizationId;
+    if (!highlightedChartCustomizationId) {
+      return null;
+    }
+    const customizationItem = chartCustomizationItems.find(
+      item => item.id === highlightedChartCustomizationId,
+    );
+    if (!customizationItem || !('targets' in customizationItem)) {
+      return EMPTY_SET;
+    }
+    return new Set(
+      getRelatedChartsForChartCustomization(
+        customizationItem as ChartCustomization,
+        slices || {},
+      ),
+    );
+  },
+);
 
 const useFilterFocusHighlightStyles = (chartId: number) => {
   const theme = useTheme();
@@ -47,47 +107,23 @@ const useFilterFocusHighlightStyles = (chartId: number) => {
     [theme],
   );
 
-  const nativeFilters = useSelector((state: RootState) => state.nativeFilters);
-  const slices =
-    useSelector((state: RootState) => state.sliceEntities.slices) || {};
-  const chartCustomizationItems = useChartCustomizationFromRedux();
+  const filterRelatedChartIds = useSelector(
+    selectHighlightedFilterRelatedChartIds,
+  );
+  const customizationRelatedChartIds = useSelector(
+    selectHighlightedCustomizationRelatedChartIds,
+  );
 
-  const highlightedFilterId =
-    nativeFilters?.focusedFilterId || nativeFilters?.hoveredFilterId;
-  const highlightedChartCustomizationId = (nativeFilters as any)
-    ?.hoveredChartCustomizationId;
-
-  if (!highlightedFilterId && !highlightedChartCustomizationId) {
+  if (!filterRelatedChartIds && !customizationRelatedChartIds) {
     return EMPTY;
   }
 
-  if (highlightedFilterId) {
-    const relatedCharts = getRelatedCharts(
-      highlightedFilterId as string,
-      nativeFilters.filters[highlightedFilterId as string] as Filter,
-      slices,
-    );
-
-    if (relatedCharts.includes(chartId)) {
-      return focusedChartStyles;
-    }
+  if (filterRelatedChartIds?.has(chartId)) {
+    return focusedChartStyles;
   }
 
-  if (highlightedChartCustomizationId) {
-    const customizationItem = chartCustomizationItems.find(
-      item => item.id === highlightedChartCustomizationId,
-    );
-
-    if (customizationItem && 'targets' in customizationItem) {
-      const relatedCharts = getRelatedChartsForChartCustomization(
-        customizationItem as ChartCustomization,
-        slices,
-      );
-
-      if (relatedCharts.includes(chartId)) {
-        return focusedChartStyles;
-      }
-    }
+  if (customizationRelatedChartIds?.has(chartId)) {
+    return focusedChartStyles;
   }
 
   // inline styles are used here due to a performance issue when adding/changing a class, which causes a reflow
