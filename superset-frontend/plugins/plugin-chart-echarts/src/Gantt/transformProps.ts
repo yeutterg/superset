@@ -308,8 +308,7 @@ export default function transformProps(chartProps: EchartsGanttChartProps) {
         symbol: ['none', 'none'],
         lineStyle: {
           type: 'dashed',
-          // eslint-disable-next-line theme-colors/no-literal-colors
-          color: '#dbe0ea',
+          color: theme.colorBorder,
         },
         label: {
           show: false,
@@ -325,8 +324,7 @@ export default function transformProps(chartProps: EchartsGanttChartProps) {
         symbol: ['none', 'none'],
         lineStyle: {
           type: 'solid',
-          // eslint-disable-next-line theme-colors/no-literal-colors
-          color: '#00000000',
+          color: 'transparent',
         },
         label: {
           show: true,

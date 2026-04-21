@@ -26,6 +26,7 @@ import {
   getSequentialSchemeRegistry,
   CategoricalColorNamespace,
 } from '@superset-ui/core';
+import { SupersetTheme } from '@apache-superset/core/theme';
 import countries, { countryOptions } from './countries';
 
 /**
@@ -65,6 +66,7 @@ interface CountryMapProps {
   formatter: ValueFormatter;
   colorScheme: string;
   sliceId: number;
+  theme: SupersetTheme;
 }
 
 const maps: Record<string, GeoData> = {};
@@ -79,6 +81,7 @@ function CountryMap(element: HTMLElement, props: CountryMapProps) {
     formatter,
     colorScheme,
     sliceId,
+    theme,
   } = props;
 
   const container = element;
@@ -90,7 +93,7 @@ function CountryMap(element: HTMLElement, props: CountryMapProps) {
   const colorSchemeObj = getSequentialSchemeRegistry().get(linearColorScheme);
   const linearColorScale = colorSchemeObj
     ? colorSchemeObj.createLinearScale(extents)
-    : () => '#ccc'; // fallback if scheme not found
+    : () => theme.colorFillTertiary; // fallback if scheme not found
   const colorScale = CategoricalColorNamespace.getScale(colorScheme);
 
   const colorMap: Record<string, string> = {};
