@@ -241,7 +241,7 @@ describe('Gantt transformProps', () => {
         symbol: ['none', 'none'],
         lineStyle: {
           type: 'dashed',
-          color: '#dbe0ea',
+          color: supersetTheme.colorBorder,
         },
       },
     });
@@ -260,7 +260,7 @@ describe('Gantt transformProps', () => {
           color: 'rgba(0,0,0,0.88)',
         },
         lineStyle: expect.objectContaining({
-          color: '#00000000',
+          color: 'transparent',
           type: 'solid',
         }),
         silent: true,

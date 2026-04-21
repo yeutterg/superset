@@ -28,6 +28,7 @@ import {
   getNumberFormatter,
   CategoricalColorNamespace,
 } from '@superset-ui/core';
+import { SupersetTheme } from '@apache-superset/core/theme';
 
 interface RoseDataEntry {
   key: string[];
@@ -63,6 +64,7 @@ interface RoseProps {
   useRichTooltip: boolean;
   useAreaProportions: boolean;
   sliceId: number;
+  theme: SupersetTheme;
 }
 
 const propTypes = {
@@ -114,6 +116,7 @@ function Rose(element: HTMLElement, props: RoseProps): void {
     useRichTooltip,
     useAreaProportions,
     sliceId,
+    theme,
   } = props;
 
   const div = d3.select(element);
@@ -403,7 +406,7 @@ function Rose(element: HTMLElement, props: RoseProps): void {
   labels
     .append('text')
     .style('text-anchor', 'middle')
-    .style('fill', '#000')
+    .style('fill', theme.colorText)
     .text(d => timeFormat(d.time));
 
   const groupLabels = groupLabelsWrap
@@ -417,7 +420,7 @@ function Rose(element: HTMLElement, props: RoseProps): void {
     .attr('class', 'roseGroupLabels')
     .append('text')
     .style('text-anchor', 'middle')
-    .style('fill', '#000')
+    .style('fill', theme.colorText)
     .text(d => d.name);
 
   const arcs = ae
