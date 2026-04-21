@@ -6,6 +6,12 @@ name: Cleanup ephemeral envs (PR close) [DEPRECATED]
 # See .github/workflows/showtime.yml and showtime-cleanup.yml for replacements.
 # Migration guide: https://github.com/mistercrunch/superset-showtime
 
+# NOTE: `pull_request_target` is required here (not `pull_request`) because
+# this cleanup workflow needs access to repository secrets (AWS credentials)
+# to tear down ECS services/ECR images and the `pull-requests: write`
+# GITHUB_TOKEN scope to comment on PRs from forks — neither of which is
+# available to `pull_request` runs from forks. No PR code is checked out or
+# executed in this workflow, so the elevated-token risk is mitigated.
 on:
   pull_request_target:
     types: [closed]

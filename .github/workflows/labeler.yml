@@ -1,4 +1,9 @@
 name: "Pull Request Labeler"
+# NOTE: `pull_request_target` is required here (not `pull_request`) because
+# `actions/labeler` must write labels on PRs from forks, which requires the
+# `pull-requests: write` GITHUB_TOKEN scope. PRs from forks run `pull_request`
+# with a read-only token and cannot add labels. No PR code is checked out or
+# executed in this workflow, so the elevated-token risk is mitigated.
 on:
 - pull_request_target
 

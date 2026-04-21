@@ -1,5 +1,12 @@
 name: 🎪 Superset Showtime
 
+# NOTE: `pull_request_target` is required here (not `pull_request`) because
+# this workflow needs access to repository secrets (AWS credentials, DockerHub
+# tokens) and the `pull-requests: write` GITHUB_TOKEN scope to manage labels
+# and deploy ephemeral environments on behalf of PRs from forks — none of
+# which are available to `pull_request` runs from forks. PR code is only
+# checked out after the "Security Check - Authorize Maintainers Only" step
+# restricts execution to users with write/admin permission on the repo.
 # Ultra-simple: just sync on any PR state change
 on:
   pull_request_target:

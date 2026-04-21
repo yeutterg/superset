@@ -11,6 +11,12 @@ name: Ephemeral env workflow [DEPRECATED]
 # Example manual trigger:
 # gh workflow run ephemeral-env.yml --ref fix_ephemerals --field label_name="testenv-up" --field issue_number=666
 
+# NOTE: `pull_request_target` is required here (not `pull_request`) because
+# this workflow needs access to repository secrets (AWS credentials, DockerHub
+# tokens) and the `pull-requests: write` GITHUB_TOKEN scope to build/push
+# images and comment on PRs from forks — none of which are available to
+# `pull_request` runs from forks. The `labeled` trigger gates execution on a
+# repo maintainer applying the `testenv-up` label, restricting who can run it.
 on:
   pull_request_target:
     types:
