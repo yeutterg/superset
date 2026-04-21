@@ -414,6 +414,16 @@ test('should enable redo button after undo creates future history', async () => 
   expect(onRedo).toHaveBeenCalledTimes(1);
 });
 
+test('icon-only undo and redo buttons expose accessible labels', () => {
+  setup(undoState);
+
+  const undoButton = screen.getByRole('button', { name: 'Undo the action' });
+  const redoButton = screen.getByRole('button', { name: 'Redo the action' });
+
+  expect(undoButton).toHaveAttribute('aria-label', 'Undo the action');
+  expect(redoButton).toHaveAttribute('aria-label', 'Redo the action');
+});
+
 test('should enable undo button when real actions create past history', async () => {
   const testStore = createStore(
     {

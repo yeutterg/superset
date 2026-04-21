@@ -683,6 +683,7 @@ const Header = (): JSX.Element => {
                       onClick={
                         undoLength > 0 ? boundActionCreators.onUndo : undefined
                       }
+                      aria-label={t('Undo the action')}
                     >
                       <Icons.Undo
                         css={[
@@ -705,6 +706,7 @@ const Header = (): JSX.Element => {
                       onClick={
                         redoLength > 0 ? boundActionCreators.onRedo : undefined
                       }
+                      aria-label={t('Redo the action')}
                     >
                       <Icons.Redo
                         css={[
