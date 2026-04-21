@@ -38,30 +38,34 @@ export const ISO8601_AND_CONSTANT = RegExp(
   'i',
 );
 const DATETIME_CONSTANT = ['now', 'today'];
-const SEVEN_DAYS_AGO = new Date();
-SEVEN_DAYS_AGO.setHours(0, 0, 0, 0);
 
-const MIDNIGHT = new Date();
-MIDNIGHT.setHours(0, 0, 0, 0);
+const buildDefaultCustomRange = (): CustomRangeType => {
+  const sevenDaysAgo = new Date();
+  sevenDaysAgo.setHours(0, 0, 0, 0);
 
-const defaultCustomRange: CustomRangeType = {
-  sinceDatetime: SEVEN_DAYS_AGO.setDate(
-    SEVEN_DAYS_AGO.getDate() - 7,
-  ).toString(),
-  sinceMode: 'relative',
-  sinceGrain: 'day',
-  sinceGrainValue: -7,
-  untilDatetime: MIDNIGHT.toString(),
-  untilMode: 'specific',
-  untilGrain: 'day',
-  untilGrainValue: 7,
-  anchorMode: 'now',
-  anchorValue: 'now',
+  const midnight = new Date();
+  midnight.setHours(0, 0, 0, 0);
+
+  return {
+    sinceDatetime: sevenDaysAgo
+      .setDate(sevenDaysAgo.getDate() - 7)
+      .toString(),
+    sinceMode: 'relative',
+    sinceGrain: 'day',
+    sinceGrainValue: -7,
+    untilDatetime: midnight.toString(),
+    untilMode: 'specific',
+    untilGrain: 'day',
+    untilGrainValue: 7,
+    anchorMode: 'now',
+    anchorValue: 'now',
+  };
 };
 
 export const customTimeRangeDecode = (
   timeRange: string,
 ): CustomRangeDecodeType => {
+  const defaultCustomRange = buildDefaultCustomRange();
   const splitDateRange = timeRange.split(SEPARATOR);
 
   if (splitDateRange.length === 2) {

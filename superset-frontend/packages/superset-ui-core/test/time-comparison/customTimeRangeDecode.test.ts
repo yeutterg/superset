@@ -20,6 +20,18 @@
 import { customTimeRangeDecode } from '@superset-ui/core';
 
 describe('customTimeRangeDecode', () => {
+  // Pin the system time so assertions that rely on `new Date()` (both in the
+  // test and inside the module under test) are evaluated against the same
+  // instant. Without this, the test can drift across a midnight boundary and
+  // flake in CI.
+  beforeEach(() => {
+    jest.useFakeTimers().setSystemTime(new Date('2024-06-15T12:00:00Z'));
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+  });
+
   test('1) specific : specific', () => {
     expect(
       customTimeRangeDecode('2021-01-20T00:00:00 : 2021-01-27T00:00:00'),
