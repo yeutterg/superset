@@ -24,6 +24,7 @@ import {
   STYLES as buttonStyles,
 } from './Button.stories';
 import {
+  getFocusVisibleStyle,
   getSecondaryButtonStyle,
   getSecondaryButtonHoverStyles,
 } from './index';
@@ -51,6 +52,17 @@ test('All the sorybook gallery variants mount', () => {
     Object.values(buttonSizes.options).length;
 
   expect(getAllByRole('button')).toHaveLength(permutationCount);
+});
+
+test('getFocusVisibleStyle returns a themed focus ring on :focus-visible', () => {
+  const mockTheme = {
+    colorPrimary: '#2893B3',
+  } as SupersetTheme;
+
+  const styles = getFocusVisibleStyle(mockTheme);
+
+  expect(styles['&:focus-visible'].outline).toBe('2px solid #2893B3');
+  expect(styles['&:focus-visible'].outlineOffset).toBe('2px');
 });
 
 test('secondary button renders without errors', () => {
